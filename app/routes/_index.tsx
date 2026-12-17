@@ -7,7 +7,7 @@ import { FirstRunOnboarding } from '~/components/onboarding/FirstRunOnboarding';
 import BackgroundRays from '~/components/ui/BackgroundRays';
 
 export const meta: MetaFunction = () => {
-  return [{ title: 'Bolt' }, { name: 'description', content: 'Build web apps or edit an existing project with Bolt.' }];
+  return [{ title: 'ZERO DAY AI — مساحة بناء التطبيقات بالذكاء الاصطناعي' }, { name: 'description', content: 'منصة ZERO DAY AI لبناء المواقع والتطبيقات باستخدام نماذج الذكاء الاصطناعي ومفاتيح API الخاصة بك.' }];
 };
 
 /**
