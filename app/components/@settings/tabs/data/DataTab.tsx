@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { Button } from '~/components/ui/Button';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '~/components/ui/Card';
 import { ConfirmationDialog, SelectionDialog } from '~/components/ui/Dialog';
-import { removeSecureCookie } from '~/lib/api/secure-cookies';
+import { saveStoredApiKeys } from '~/lib/api/apiKeys';
 import { useDataOperations } from '~/lib/hooks/useDataOperations';
 import { getAllChats, type Chat } from '~/lib/persistence/chats';
 import { openDatabase } from '~/lib/persistence/db';
@@ -208,9 +208,9 @@ export function DataTab() {
   }, [handleResetChats]);
 
   const handleDeleteAllAPIKeys = useCallback(() => {
-    removeSecureCookie('apiKeys', { path: '/' });
+    saveStoredApiKeys({}, 'Google');
     setShowDeleteAPIKeysConfirm(false);
-    toast.success('All saved API keys were deleted');
+    toast.success('تم حذف جميع مفاتيح API المحفوظة محليًا');
     window.location.reload();
   }, []);
 
