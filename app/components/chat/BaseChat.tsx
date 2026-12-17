@@ -487,6 +487,11 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                 </div>
                 {chatMode === 'build' && <ToolApprovalTray messages={messages} addToolOutput={addToolOutput} />}
                 {incomingProgressAnnotations && <ProgressCompilation data={incomingProgressAnnotations} />}
+                {provider?.name && !apiKeys[provider.name] && (
+                  <div dir="rtl" role="note" className="rounded-xl border border-[#1b6397] bg-[#08213a]/90 px-3 py-2 text-xs leading-6 text-[#b8dcf6]">
+                    لم تضف مفتاح API لهذا المزوّد بعد. افتح <strong className="text-[#65caff">Settings</strong> ثم قسم مزوّدي الذكاء الاصطناعي لإضافة مفتاحك واختبار الاتصال، وبعدها اختر النموذج.
+                  </div>
+                )}
                 <ChatBox
                   isModelSettingsCollapsed={isModelSettingsCollapsed}
                   setIsModelSettingsCollapsed={setIsModelSettingsCollapsed}
