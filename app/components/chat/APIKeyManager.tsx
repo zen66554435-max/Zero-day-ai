@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { IconButton } from '~/components/ui/IconButton';
-import { API_KEYS_UPDATED_EVENT, getStoredApiKeys, saveStoredApiKeys } from '~/lib/api/apiKeys';
+import { getStoredApiKeys, saveStoredApiKeys } from '~/lib/api/apiKeys';
 import type { ProviderInfo } from '~/types/model';
 
 interface APIKeyManagerProps {
