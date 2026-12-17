@@ -142,11 +142,9 @@ const supabaseSchema = z.looseObject({
  * files, promptId, contextOptimization, chatMode, designScheme, supabase and
  * maxLLMSteps.
  *
- * The client still includes `apiKeys` in that body, but the server reads
- * credentials from the cookie and must never take them from the request, where
- * they would land in any log that touches the body. The transform below drops
- * them at the boundary so nothing downstream can pick them up by accident —
- * including a future `logger.debug(body)`.
+ * BYOK credentials travel only in the dedicated request header, never in the JSON
+ * body. The transform drops legacy body `apiKeys` fields so older clients cannot
+ * accidentally pass credentials into downstream request logging.
  */
 export const chatRequestSchema = z
   .looseObject({
