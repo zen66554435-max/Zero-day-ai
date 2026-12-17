@@ -1,14 +1,14 @@
 {
-  "name": "bolt",
-  "description": "An AI Agent",
+  "name": "zero-day-ai",
+  "description": "Zero Day AI — AI-powered application and website builder",
   "private": true,
   "license": "MIT",
   "sideEffects": false,
   "type": "module",
   "version": "1.0.4",
   "author": {
-    "name": "bolt.diy team",
-    "email": "maintainers@bolt.diy"
+    "name": "Zero Day AI",
+    "email": "hello@zerodayai.local"
   },
   "scripts": {
     "deploy": "pnpm run build && wrangler deploy",
