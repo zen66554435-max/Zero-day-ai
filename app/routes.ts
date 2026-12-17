@@ -14,6 +14,7 @@ export default [
       { file: 'routes/chat.$id.tsx', path: 'chat/:id' },
     ],
   },
+  { file: 'routes/connections.tsx', path: '/connections' },
   { file: 'routes/git.tsx', path: '/git' },
   { file: 'routes/starter.tsx', path: '/starter' },
   { file: 'routes/well-known.chrome-devtools.ts', path: '/.well-known/appspecific/com.chrome.devtools.json' },
