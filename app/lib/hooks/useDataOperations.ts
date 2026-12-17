@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import { setSecureCookie } from '~/lib/api/secure-cookies';
+import { getStoredApiKeys, saveStoredApiKeys } from '~/lib/api/apiKeys';
 import { useIndexedDB } from '~/lib/hooks/useIndexedDB';
 import { clearLegacyChatHistory, readChatBackup, writeChatBackup } from '~/lib/persistence/chat-backup';
 import { invalidateChatCache } from '~/lib/persistence/chatCache';
@@ -489,17 +489,15 @@ export function useDataOperations({
         // Step 3: Validate data
         showProgress('Validating API keys data', 60);
 
-        // Get current API keys from cookies for potential undo
-        const apiKeysStr = document.cookie.split(';').find((row) => row.trim().startsWith('apiKeys='));
-        const currentApiKeys = apiKeysStr ? JSON.parse(decodeURIComponent(apiKeysStr.split('=')[1])) : {};
+        // Snapshot browser-local API keys for undo.
+        const currentApiKeys = getStoredApiKeys();
         setLastOperation({ type: 'import-api-keys', data: { previous: currentApiKeys } });
 
         // Step 4: Import API keys
         showProgress('Applying API keys', 80);
 
         const newKeys = ImportExportService.importAPIKeys(importedData);
-        const apiKeysJson = JSON.stringify(newKeys);
-        setSecureCookie('apiKeys', apiKeysJson, { expires: 365 });
+        saveStoredApiKeys(newKeys, Object.keys(newKeys)[0] ?? 'Google');
 
         // Step 5: Complete
         showProgress('Completing import', 100);
@@ -516,7 +514,7 @@ export function useDataOperations({
 
         toast.success(
           `${keyCount} API keys imported successfully (${newKeyCount} new/updated)\n` +
-            'Note: Keys are stored in browser cookies. For server-side usage, add them to your .env.local file.',
+            'تم حفظ المفاتيح محليًا في هذا المتصفح فقط.',
           { position: 'bottom-right', autoClose: 5000 },
         );
 
@@ -701,7 +699,7 @@ export function useDataOperations({
         type: 'application/json',
       });
 
-      downloadBlob(blob, 'bolt-api-keys-template.json');
+      downloadBlob(blob, 'zero-day-ai-api-keys-template.json');
 
       // Step 3: Complete
       showProgress('Completing download', 100);
@@ -750,14 +748,8 @@ export function useDataOperations({
       // Step 1: Get API keys from all sources
       showProgress('Retrieving API keys', 25);
 
-      // Create a fetch request to get API keys from server
-      const response = await fetch('/api/export-api-keys');
-
-      if (!response.ok) {
-        throw new Error('Failed to retrieve API keys from server');
-      }
-
-      const apiKeys = await response.json();
+      // Export directly from this browser; the platform does not store user API keys.
+      const apiKeys = getStoredApiKeys();
 
       // Step 2: Create blob
       showProgress('Creating file', 50);
@@ -769,7 +761,7 @@ export function useDataOperations({
       // Step 3: Download file
       showProgress('Downloading file', 75);
 
-      downloadBlob(blob, 'bolt-api-keys.json');
+      downloadBlob(blob, 'zero-day-ai-api-keys.json');
 
       // Step 4: Complete
       showProgress('Completing export', 100);
@@ -876,8 +868,7 @@ export function useDataOperations({
           // Restore previous API keys
           const previousAPIKeys = lastOperation.data.previous;
           const newKeys = ImportExportService.importAPIKeys(previousAPIKeys);
-          const apiKeysJson = JSON.stringify(newKeys);
-          setSecureCookie('apiKeys', apiKeysJson, { expires: 365 });
+          saveStoredApiKeys(newKeys, Object.keys(newKeys)[0] ?? 'Google');
 
           // Dismiss progress toast before showing success toast
           toast.dismiss('progress-toast');
