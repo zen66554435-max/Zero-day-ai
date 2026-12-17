@@ -254,56 +254,22 @@ export const PROVIDER_METADATA = {
 
     staticModels: [
       {
+        name: 'deepseek-flash',
+        label: 'DeepSeek V4.1 Flash',
+        provider: 'Deepseek',
+        maxTokenAllowed: 1000000,
+        maxCompletionTokens: 384000,
+      },
+      {
         name: 'deepseek-v4-pro',
         label: 'DeepSeek V4 Pro',
         provider: 'Deepseek',
         maxTokenAllowed: 1000000,
         maxCompletionTokens: 384000,
       },
-      {
-        name: 'deepseek-v4-flash',
-        label: 'DeepSeek V4 Flash',
-        provider: 'Deepseek',
-        maxTokenAllowed: 1000000,
-        maxCompletionTokens: 384000,
-      },
-      {
-        name: 'deepseek-coder',
-        label: 'Deepseek-Coder',
-        provider: 'Deepseek',
-        maxTokenAllowed: 8000,
-        maxCompletionTokens: 8192,
-      },
-      {
-        name: 'deepseek-chat',
-        label: 'Deepseek-Chat',
-        provider: 'Deepseek',
-        maxTokenAllowed: 8000,
-        maxCompletionTokens: 8192,
-      },
-      {
-        name: 'deepseek-reasoner',
-        label: 'Deepseek-Reasoner',
-        provider: 'Deepseek',
-        maxTokenAllowed: 8000,
-        maxCompletionTokens: 8192,
-      },
-      {
-        name: 'deepseek-v3.2',
-        label: 'DeepSeek V3.2 (Coding + Tool Use)',
-        provider: 'Deepseek',
-        maxTokenAllowed: 64000,
-        maxCompletionTokens: 8192,
-      },
-      {
-        name: 'deepseek-v3.2-speciale',
-        label: 'DeepSeek V3.2 Speciale (High-Compute)',
-        provider: 'Deepseek',
-        maxTokenAllowed: 64000,
-        maxCompletionTokens: 8192,
-      },
     ],
   },
+
   Fireworks: {
     name: 'Fireworks',
 
