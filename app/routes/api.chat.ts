@@ -280,6 +280,7 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
         }
 
         const tools = { ...mcpTools, ...projectTools, ...pluginTools, ...agentTools };
+        const runtimeEnv = (context.cloudflare?.env ?? {}) as Record<string, string | undefined>;
         const pluginToolDescriptions = getPluginToolDescriptions(enabledPlugins);
         const hasTools = Object.keys(tools).length > 0;
         const recoveringAgent = agentProgress.status === 'pending';
@@ -310,9 +311,9 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
 
 <zero_day_service_status>
 These statuses are derived on the server for this request. They report credential configuration only, not a successful authentication test.
-- GitHub credential configured: ${Boolean(apiKeys.GITHUB_API_KEY || apiKeys.VITE_GITHUB_ACCESS_TOKEN || context.cloudflare?.env?.GITHUB_TOKEN || context.cloudflare?.env?.VITE_GITHUB_ACCESS_TOKEN) ? 'yes' : 'no'}
-- Cloudflare API credential configured: ${Boolean(context.cloudflare?.env?.CLOUDFLARE_API_TOKEN || context.cloudflare?.env?.CF_API_TOKEN) ? 'yes' : 'no'}
-- Render API credential configured: ${Boolean(context.cloudflare?.env?.RENDER_API_KEY || context.cloudflare?.env?.RENDER_API_TOKEN) ? 'yes' : 'no'}
+- GitHub credential configured: ${Boolean(apiKeys.GITHUB_API_KEY || apiKeys.VITE_GITHUB_ACCESS_TOKEN || runtimeEnv.GITHUB_TOKEN || runtimeEnv.VITE_GITHUB_ACCESS_TOKEN) ? 'yes' : 'no'}
+- Cloudflare API credential configured: ${Boolean(runtimeEnv.CLOUDFLARE_API_TOKEN || runtimeEnv.CF_API_TOKEN) ? 'yes' : 'no'}
+- Render API credential configured: ${Boolean(runtimeEnv.RENDER_API_KEY || runtimeEnv.RENDER_API_TOKEN) ? 'yes' : 'no'}
 - Supabase selected project connected in this chat: ${Boolean(supabase?.isConnected && supabase?.hasSelectedProject) ? 'yes' : 'no'}
 - GitHub/Cloudflare/Render/Supabase management tools available in this chat mode: ${chatMode === 'build' ? 'check the enabled tools supplied to the model; do not assume every service has a tool' : 'no external management tools are exposed in discussion mode'}
 Never reveal credential values. Do not describe a credential as connected or verified unless an actual authentication check succeeded.
