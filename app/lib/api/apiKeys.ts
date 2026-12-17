@@ -31,7 +31,7 @@ export function getApiKeysFromRequestHeader(header: string | null): ApiKeys {
     const parsed = JSON.parse(header);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     return Object.fromEntries(Object.entries(parsed).filter(([key, value]) =>
-      typeof key === 'string' && typeof value === 'string' && value.length <= 4096,
+      typeof key === 'string' && typeof value === 'string' && value.trim().length > 0 && value.length <= 4096,
     ));
   } catch {
     return {};
