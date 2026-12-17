@@ -24,9 +24,16 @@ export function Header() {
       <div className="flex items-center gap-2 z-logo text-bolt-elements-textPrimary cursor-pointer">
         <div className="i-ph:sidebar-simple-duotone text-xl" />
         <a href="/" className="text-2xl font-semibold text-accent flex items-center">
-          {/* <span className="i-bolt:logo-text?mask w-[46px] inline-block" /> */}
-          <img src="/logo-light-styled.png" alt="logo" className="w-[90px] inline-block dark:hidden" />
-          <img src="/logo-dark-styled.png" alt="logo" className="w-[90px] inline-block hidden dark:block" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#008CFF]/50 bg-[#008CFF]/10 shadow-[0_0_22px_rgba(0,140,255,0.2)]">
+            <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" aria-hidden="true">
+              <path d="M6 7h20L11 25h15" stroke="#27C8FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M22 7h4v4" stroke="#008CFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="text-[17px] font-black tracking-[0.16em] text-bolt-elements-textPrimary">ZERO DAY</span>
+            <span className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#21BFFF]">AI BUILDER</span>
+          </span>
         </a>
       </div>
       {chat.started && ( // Display ChatDescription and HeaderActionButtons only when the chat has started.
