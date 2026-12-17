@@ -243,3 +243,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     transition-duration: .01ms !important;
   }
 }
+
+/* Keep legacy component utilities inside the Zero Day blue palette. */
+[class*='text-purple-'], [class*='text-violet-'] { color: #55c5ff !important; }
+[class*='bg-purple-'], [class*='bg-violet-'] { background-color: rgba(0, 140, 255, .14) !important; }
+[class*='border-purple-'], [class*='border-violet-'] { border-color: rgba(44, 164, 255, .42) !important; }
+[class*='ring-purple-'], [class*='ring-violet-'] { --tw-ring-color: rgba(42, 166, 255, .5) !important; }
+[class~='bg-black'] { background-color: #061321 !important; }
