@@ -13,7 +13,7 @@ import { shouldContinueAfterToolResults } from './toolActivity';
 import { isProjectTool, useChatToolOutput } from './useChatToolOutput';
 import { Menu } from '~/components/sidebar/Menu.client';
 import type { ElementInfo } from '~/components/workbench/Inspector';
-import { API_KEYS_UPDATED_EVENT, type ApiKeysUpdatedDetail } from '~/lib/api/apiKeys';
+import { API_KEYS_UPDATED_EVENT, getStoredApiKeys, type ApiKeysUpdatedDetail } from '~/lib/api/apiKeys';
 import { removeSecureCookie, setSecureCookie } from '~/lib/api/secure-cookies';
 import { getChatRequestFiles } from '~/lib/common/chatRequestFiles';
 import { STARTER_BUILD_FLAG } from '~/lib/common/starterBuild';
@@ -220,7 +220,7 @@ export const ChatImpl = memo(
 
     const { showChat } = useStore(chatStore);
     const [animationScope, animate] = useAnimate();
-    const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
+    const [apiKeys, setApiKeys] = useState<Record<string, string>>(() => getStoredApiKeys());
     const [chatMode, setChatMode] = useState<'discuss' | 'build'>('build');
     const terminalContexts = useStore(terminalContextAttachments);
     const [agentMode, setAgentMode] = useState(() => Cookies.get('agentMode') === 'true');
@@ -299,6 +299,7 @@ export const ChatImpl = memo(
       () =>
         new DefaultChatTransport({
           api: '/api/chat',
+          headers: () => ({ 'x-zero-day-api-keys': JSON.stringify(requestSettingsRef.current.apiKeys ?? {}) }),
 
           // Read the latest project files on send without subscribing the chat UI to file updates.
           body: () => {
@@ -931,11 +932,7 @@ export const ChatImpl = memo(
     );
 
     useEffect(() => {
-      const storedApiKeys = Cookies.get('apiKeys');
-
-      if (storedApiKeys) {
-        setApiKeys(JSON.parse(storedApiKeys));
-      }
+      setApiKeys(getStoredApiKeys());
 
       const handleApiKeysUpdated = (event: Event) => {
         const { apiKeys } = (event as CustomEvent<ApiKeysUpdatedDetail>).detail;
