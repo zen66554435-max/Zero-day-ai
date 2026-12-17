@@ -1,7 +1,6 @@
-import Cookies from 'js-cookie';
 import React, { useState, useEffect, useCallback } from 'react';
 import { IconButton } from '~/components/ui/IconButton';
-import { setSecureCookie } from '~/lib/api/secure-cookies';
+import { API_KEYS_UPDATED_EVENT, getStoredApiKeys, saveStoredApiKeys } from '~/lib/api/apiKeys';
 import type { ProviderInfo } from '~/types/model';
 
 interface APIKeyManagerProps {
@@ -18,19 +17,7 @@ const providerEnvKeyStatusCache: Record<string, boolean> = {};
 const apiKeyMemoizeCache: { [k: string]: Record<string, string> } = {};
 
 export function getApiKeysFromCookies() {
-  const storedApiKeys = Cookies.get('apiKeys');
-
-  let parsedKeys: Record<string, string> = {};
-
-  if (storedApiKeys) {
-    parsedKeys = apiKeyMemoizeCache[storedApiKeys];
-
-    if (!parsedKeys) {
-      parsedKeys = apiKeyMemoizeCache[storedApiKeys] = JSON.parse(storedApiKeys);
-    }
-  }
-
-  return parsedKeys;
+  return getStoredApiKeys();
 }
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -41,7 +28,7 @@ export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ provider, apiKey, 
 
   // Reset states and load saved key when provider changes
   useEffect(() => {
-    // Load saved API key from cookies for this provider
+    // Load the saved API key from this browser only
     const savedKeys = getApiKeysFromCookies();
     const savedKey = savedKeys[provider.name] || '';
 
@@ -79,10 +66,12 @@ export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ provider, apiKey, 
     // Save to parent state
     setApiKey(tempKey);
 
-    // Save to cookies
-    const currentKeys = getApiKeysFromCookies();
-    const newKeys = { ...currentKeys, [provider.name]: tempKey };
-    setSecureCookie('apiKeys', JSON.stringify(newKeys));
+    // Persist the key in localStorage; it is only sent with model requests.
+    const currentKeys = getStoredApiKeys();
+    const newKeys = { ...currentKeys };
+    if (tempKey.trim()) newKeys[provider.name] = tempKey.trim();
+    else delete newKeys[provider.name];
+    saveStoredApiKeys(newKeys, provider.name);
 
     setIsEditing(false);
   };
