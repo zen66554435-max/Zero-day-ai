@@ -14,7 +14,7 @@ interface APIKeyManagerProps {
 // cache which stores whether the provider's API key is set via environment variable
 const providerEnvKeyStatusCache: Record<string, boolean> = {};
 
-export function getApiKeysFromCookies() {
+export function getApiKeysFromLocalStorage() {
   return getStoredApiKeys();
 }
 
@@ -27,7 +27,7 @@ export const APIKeyManager: React.FC<APIKeyManagerProps> = ({ provider, apiKey, 
   // Reset states and load saved key when provider changes
   useEffect(() => {
     // Load the saved API key from this browser only
-    const savedKeys = getApiKeysFromCookies();
+    const savedKeys = getApiKeysFromLocalStorage();
     const savedKey = savedKeys[provider.name] || '';
 
     setTempKey(savedKey);
