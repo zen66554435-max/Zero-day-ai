@@ -36,6 +36,10 @@ export function Header() {
           </span>
         </a>
       </div>
+      <a href="/connections" className="mr-auto ml-3 inline-flex items-center gap-2 rounded-xl border border-[#008CFF]/30 bg-[#008CFF]/10 px-3 py-2 text-xs font-bold text-[#55caff] hover:bg-[#008CFF]/20" aria-label="ربط الخدمات">
+        <span className="i-ph:plugs-connected text-base" />
+        <span className="hidden sm:inline">ربط الخدمات</span>
+      </a>
       {chat.started && ( // Display ChatDescription and HeaderActionButtons only when the chat has started.
         <>
           <span className="flex-1 px-4 truncate text-center text-bolt-elements-textPrimary">
