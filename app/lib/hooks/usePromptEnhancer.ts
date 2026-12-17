@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import type { ProviderInfo } from '~/types/model';
+import { getStoredApiKeys } from '~/lib/api/apiKeys';
 import { createScopedLogger } from '~/utils/logger';
 
 const logger = createScopedLogger('usePromptEnhancement');
@@ -48,7 +49,8 @@ export function usePromptEnhancer() {
     try {
       const response = await fetch('/api/enhancer', {
         method: 'POST',
-        body: JSON.stringify({ message: input, model, provider, apiKeys }),
+        headers: { 'Content-Type': 'application/json', 'x-zero-day-api-keys': JSON.stringify(apiKeys ?? getStoredApiKeys()) },
+        body: JSON.stringify({ message: input, model, provider }),
         signal: request.signal,
       });
       request.signal.throwIfAborted();
