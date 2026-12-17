@@ -1,4 +1,3 @@
-import Cookies from 'js-cookie';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { hasChats, openDatabase } from '~/lib/persistence/db';
 
@@ -31,7 +30,7 @@ export function FirstRunOnboarding() {
           localStorage.getItem('bolt_theme') ||
           localStorage.getItem('provider_settings') ||
           localStorage.getItem('bolt_user_profile') ||
-          Cookies.get('apiKeys')
+          localStorage.getItem('zero_day_api_keys')
         ) {
           localStorage.setItem(COMPLETED_KEY, 'true');
           return;
