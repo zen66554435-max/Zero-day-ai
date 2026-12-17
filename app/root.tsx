@@ -60,7 +60,7 @@ const inlineThemeCode = stripIndents`
     let colorTheme = localStorage.getItem('bolt_theme');
 
     if (!colorTheme) {
-      colorTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark-dracula' : 'light';
+      colorTheme = 'dark-dracula';
     }
 
     const mode = colorTheme === 'dark' || colorTheme.startsWith('dark-') ? 'dark' : 'light';
