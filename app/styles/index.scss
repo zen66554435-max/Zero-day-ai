@@ -139,3 +139,55 @@ html[data-animated-transitions='false'] *::after {
     scrollbar-color: var(--modern-scrollbar-thumb-backgroundHover) transparent;
   }
 }
+
+
+/* ZERO DAY visual system — global workspace refresh */
+:root {
+  color-scheme: dark;
+  --zd-ink: #050d18;
+  --zd-panel: #091a2b;
+  --zd-panel-raised: #0d2238;
+  --zd-line: rgba(89, 174, 255, .18);
+  --zd-blue: #078dff;
+  --zd-cyan: #43d5ff;
+}
+:root[data-theme='dark'], html[data-theme='dark'] {
+  --bolt-elements-bg-depth-1: #050d18;
+  --bolt-elements-bg-depth-2: #081728;
+  --bolt-elements-bg-depth-3: #0d2238;
+  --bolt-elements-borderColor: rgba(89, 174, 255, .16);
+  --bolt-elements-borderColorActive: rgba(31, 165, 255, .85);
+  --bolt-elements-button-primary-text: #078dff;
+  --bolt-elements-item-contentAccent: #43d5ff;
+  --bolt-elements-item-backgroundAccent: rgba(7, 141, 255, .14);
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(0, 117, 255, .10), transparent 36%),
+    radial-gradient(ellipse at 92% 100%, rgba(0, 210, 255, .055), transparent 32%),
+    #050d18;
+}
+button, [role='button'] {
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid rgba(67, 213, 255, .8);
+  outline-offset: 2px;
+}
+.zd-onboarding {
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(0, 140, 255, .14), transparent 38%),
+    linear-gradient(145deg, #091a2b 0%, #050d18 78%) !important;
+  border: 1px solid rgba(40, 160, 255, .35) !important;
+  box-shadow: 0 24px 90px rgba(0, 0, 0, .58), 0 0 42px rgba(0, 140, 255, .12) !important;
+}
+.zd-onboarding input:not([type='checkbox']):not([type='range']),
+.zd-onboarding textarea,
+.zd-onboarding select {
+  background-color: #040e1a !important;
+  border-color: rgba(77, 161, 225, .28) !important;
+}
+.zd-onboarding input:focus, .zd-onboarding textarea:focus, .zd-onboarding select:focus {
+  border-color: #078dff !important;
+  box-shadow: 0 0 0 3px rgba(7, 141, 255, .13) !important;
+}
