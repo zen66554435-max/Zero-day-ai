@@ -1,28 +1,14 @@
 import type { MetaFunction } from 'react-router';
-import { ClientOnly } from 'remix-utils/client-only';
-import { BaseChat } from '~/components/chat/BaseChat';
-import { Chat } from '~/components/chat/Chat.client';
-import { Header } from '~/components/header/Header';
-import { FirstRunOnboarding } from '~/components/onboarding/FirstRunOnboarding';
-import BackgroundRays from '~/components/ui/BackgroundRays';
 
-export const meta: MetaFunction = () => {
-  return [{ title: 'Zero Day AI — مساحة بناء التطبيقات بالذكاء الاصطناعي' }, { name: 'description', content: 'منصة Zero Day AI لبناء المواقع والتطبيقات باستخدام نماذج الذكاء الاصطناعي ومفاتيح API الخاصة بك.' }];
-};
+export const meta: MetaFunction = () => [
+  { title: 'Zero Day AI — مساعد الذكاء الاصطناعي' },
+  { name: 'description', content: 'Zero Day AI — مساحة عربية لبناء الأفكار والمشاريع بمساعدة الذكاء الاصطناعي.' },
+];
 
-/**
- * Main workspace for ZERO DAY AI
- * Note: Settings functionality should ONLY be accessed through the sidebar menu.
- * Do not add settings button/panel to this landing page as it was intentionally removed
- * to keep the UI clean and consistent with the design system.
- */
 export default function Index() {
   return (
-    <div className="flex flex-col h-full w-full bg-bolt-elements-background-depth-1">
-      <BackgroundRays />
-      <Header />
-      <ClientOnly fallback={<BaseChat />}>{() => <Chat />}</ClientOnly>
-      <FirstRunOnboarding />
-    </div>
+    <main className="h-dvh w-full overflow-hidden bg-[#050a14]">
+      <iframe title="Zero Day AI" src="/zero-day-ai.html" className="h-full w-full border-0" allow="clipboard-read; clipboard-write" />
+    </main>
   );
 }
