@@ -139,6 +139,8 @@ export default class GoogleProvider extends BaseProvider {
       apiKey,
     });
 
-    const resolvedModel = RETIRED_GEMINI_MODEL_ALIASES[model] ?? model;\n\n    return google(resolvedModel);
+    const resolvedModel = RETIRED_GEMINI_MODEL_ALIASES[model] ?? model;
+
+    return google(resolvedModel);
   }
 }
