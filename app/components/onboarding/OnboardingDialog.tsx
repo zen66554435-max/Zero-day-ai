@@ -12,7 +12,7 @@ import { PROVIDER_LIST } from '~/utils/constants';
 const EMPTY_MCP_CONFIG = { mcpServers: {} };
 
 const SETUP_STEPS = [
-  { title: 'مرحباً بك في ZERO DAY', description: 'لنجهّز مساحة عملك. اختر اسم العرض والصورة التي ستظهر في حسابك.' },
+  { title: 'مرحباً بك في Zero Day AI', description: 'لنجهّز مساحة عملك. اختر اسم العرض والصورة التي ستظهر في حسابك.' },
   { title: 'اربط محرك الذكاء الاصطناعي', description: 'اختر مزوّد الذكاء الاصطناعي وأضف مفتاح API. يمكنك تخطي هذه الخطوة والربط لاحقاً من الإعدادات.' },
   { title: 'الاتصالات والأدوات', description: 'أضف إعدادات خوادم MCP بصيغة JSON، أو تجاوز الخطوة وأكمل إعدادها لاحقاً.' },
   { title: 'هوية مساحة العمل', description: 'اضبط المظهر النهائي لمساحة ZERO DAY. يمكنك تغيير هذه الخيارات في أي وقت.' },
@@ -173,7 +173,7 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
                 <label htmlFor="onboarding-provider" className="mb-2 mt-4 block text-xs font-bold text-[#c9e8ff]">مزوّد الذكاء الاصطناعي</label>
                 <select id="onboarding-provider" value={providerName} onChange={(event) => setProviderName(event.target.value)} className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-sm text-white">
                   <option value="">اختر المزوّد</option>
-                  {PROVIDER_LIST.filter((provider) => provider.config?.apiTokenKey).map((provider) => <option key={provider.name} value={provider.name}>{provider.name}</option>)}
+                  {PROVIDER_LIST.filter((provider) => provider.name !== 'Ollama' && provider.name !== 'LMStudio').map((provider) => <option key={provider.name} value={provider.name}>{provider.name}</option>)}
                 </select>
                 <label htmlFor="onboarding-api-key" className="mb-2 mt-4 block text-xs font-bold text-[#c9e8ff]">مفتاح API</label>
                 <input id="onboarding-api-key" type="password" dir="ltr" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste your API key" className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-left text-sm text-white outline-none placeholder:text-[#55718a] focus:border-[#078dff]" />
