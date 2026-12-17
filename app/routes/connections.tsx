@@ -1,8 +1,8 @@
 import { Link } from 'react-router';
-import { ArrowLeft, ExternalLink, Github, Cloud, Server, Database, ShieldCheck, Workflow } from 'lucide-react';
+import { ArrowLeft, ExternalLink, GitBranch, Cloud, Server, Database, ShieldCheck, Workflow } from 'lucide-react';
 
 const services = [
-  { name: 'GitHub', description: 'المستودعات والفروع ورفع ملفات المشروع وإدارة الإصدارات.', detail: 'يوجد تكامل GitHub داخل إعدادات التطبيق.', href: 'https://github.com/settings/applications', icon: Github },
+  { name: 'GitHub', description: 'المستودعات والفروع ورفع ملفات المشروع وإدارة الإصدارات.', detail: 'يوجد تكامل GitHub داخل إعدادات التطبيق.', href: 'https://github.com/settings/applications', icon: GitBranch },
   { name: 'Cloudflare', description: 'نشر التطبيقات على Workers وإدارة Pages وبيئات التشغيل.', detail: 'يتطلب إعداد OAuth أو API Token آمن على الخادم.', href: 'https://dash.cloudflare.com/profile/api-tokens', icon: Cloud },
   { name: 'Render', description: 'نشر خدمات الويب والخوادم وقواعد البيانات.', detail: 'يتطلب إعداد API Token آمن على الخادم.', href: 'https://dashboard.render.com/u/settings#api-keys', icon: Server },
   { name: 'Supabase', description: 'قواعد البيانات والمصادقة والتخزين وواجهات API.', detail: 'يوجد تكامل Supabase داخل إعدادات التطبيق.', href: 'https://supabase.com/dashboard/account/tokens', icon: Database },
