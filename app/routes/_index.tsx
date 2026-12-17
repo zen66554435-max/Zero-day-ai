@@ -7,7 +7,7 @@ import { FirstRunOnboarding } from '~/components/onboarding/FirstRunOnboarding';
 import BackgroundRays from '~/components/ui/BackgroundRays';
 
 export const meta: MetaFunction = () => {
-  return [{ title: 'ZERO DAY AI — مساحة بناء التطبيقات بالذكاء الاصطناعي' }, { name: 'description', content: 'منصة ZERO DAY AI لبناء المواقع والتطبيقات باستخدام نماذج الذكاء الاصطناعي ومفاتيح API الخاصة بك.' }];
+  return [{ title: 'Zero Day AI — مساحة بناء التطبيقات بالذكاء الاصطناعي' }, { name: 'description', content: 'منصة Zero Day AI لبناء المواقع والتطبيقات باستخدام نماذج الذكاء الاصطناعي ومفاتيح API الخاصة بك.' }];
 };
 
 /**
