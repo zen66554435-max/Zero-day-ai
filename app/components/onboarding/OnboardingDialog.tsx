@@ -1,8 +1,6 @@
-import Cookies from 'js-cookie';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogDescription, DialogRoot, DialogTitle } from '~/components/ui/Dialog';
-import { API_KEYS_UPDATED_EVENT, type ApiKeysUpdatedDetail } from '~/lib/api/apiKeys';
-import { setSecureCookie } from '~/lib/api/secure-cookies';
+import { getStoredApiKeys, saveStoredApiKeys } from '~/lib/api/apiKeys';
 import type { MCPConfig } from '~/lib/services/mcpService';
 import { useMCPStore } from '~/lib/stores/mcp';
 import { DEFAULT_AVATARS, DEFAULT_AVATAR, updateProfile } from '~/lib/stores/profile';
@@ -56,6 +54,14 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
   const next = async () => {
     setError('');
     if (step === 0) updateProfile({ ...(name.trim() ? { username: name.trim() } : {}), avatar });
+
+    if (step === 1 && apiKey.trim()) {
+      if (!providerName) {
+        setError('اختر مزوّد الذكاء الاصطناعي أولًا.');
+        return;
+      }
+      saveStoredApiKeys({ ...getStoredApiKeys(), [providerName]: apiKey.trim() }, providerName);
+    }
 
     if (step === 2) {
       try {
@@ -161,13 +167,17 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
 
           {step === 1 && (
             <div className="space-y-4">
-              <div className="relative overflow-hidden rounded-2xl border border-[#168cff66] bg-[radial-gradient(circle_at_top_left,rgba(0,140,255,.22),transparent_55%),linear-gradient(145deg,#0b2137,#06111f)] p-5">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#36baff66] bg-[#078dff22] text-2xl text-[#55c5ff]">✦</div>
-                  <div><div className="font-black text-white">ZERO DAY INTELLIGENCE</div><div className="text-xs text-[#62c8ff]">تجربة دون مفاتيح API</div></div>
-                </div>
-                <p className="text-sm leading-7 text-[#b6cce0]">لن نطلب منك إنشاء حساب لدى مزوّد خارجي أو لصق مفتاح API في شاشة البداية. عند تفعيل محرك المنصة المجاني ستتم إدارة الاتصال من الخادم.</p>
-                <div className="mt-4 rounded-xl border border-[#244d6d] bg-[#061321]/80 px-3 py-2 text-xs leading-6 text-[#8eabc3]">ملاحظة: استخدام النموذج المجاني يخضع لحصة التشغيل المتاحة؛ لا توجد خدمة ذكاء اصطناعي غير محدودة مجاناً.</div>
+              <div className="rounded-2xl border border-[#168cff55] bg-[#081d31] p-4">
+                <div className="mb-2 text-sm font-black text-white">اربط مزوّدك الخاص</div>
+                <p className="text-xs leading-6 text-[#a9c4da]">اختر مزوّدًا وأدخل مفتاح API. يُحفظ المفتاح محليًا في هذا المتصفح، ويمكنك إدارة بقية المفاتيح لاحقًا من Settings.</p>
+                <label htmlFor="onboarding-provider" className="mb-2 mt-4 block text-xs font-bold text-[#c9e8ff]">مزوّد الذكاء الاصطناعي</label>
+                <select id="onboarding-provider" value={providerName} onChange={(event) => setProviderName(event.target.value)} className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-sm text-white">
+                  <option value="">اختر المزوّد</option>
+                  {PROVIDER_LIST.filter((provider) => provider.config?.apiTokenKey).map((provider) => <option key={provider.name} value={provider.name}>{provider.name}</option>)}
+                </select>
+                <label htmlFor="onboarding-api-key" className="mb-2 mt-4 block text-xs font-bold text-[#c9e8ff]">مفتاح API</label>
+                <input id="onboarding-api-key" type="password" dir="ltr" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste your API key" className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-left text-sm text-white outline-none placeholder:text-[#55718a] focus:border-[#078dff]" />
+                <p className="mt-3 text-[11px] leading-5 text-[#7898b2]">يمكنك تخطي هذه الخطوة وإضافة المفتاح من Settings في أي وقت. لا تُخزّن المنصة مفاتيحك في قاعدة بياناتها.</p>
               </div>
             </div>
           )}
@@ -185,7 +195,7 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
               <div>
                 <label className="mb-2 block text-sm font-bold text-[#d9edff]" htmlFor="onboarding-theme">سمة الواجهة</label>
                 <select id="onboarding-theme" value={selectedTheme} onChange={(event) => setSelectedTheme(event.target.value as Theme)} className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-sm text-white">
-                  {(['dark', 'light'] as const).map((mode) => <optgroup key={mode} label={mode === 'dark' ? 'داكن' : 'فاتح'}>{THEMES.filter((theme) => theme.mode === mode).map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</optgroup>)}
+                  {(['dark', 'light'] as const).map((mode) => <optgroup key={mode} label={mode === 'dark' ? 'داكن' : 'فاتح'}>{THEMES.filter((theme) => theme.mode === 'dark').map((theme) => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</optgroup>)}
                 </select>
               </div>
               <div className="rounded-2xl border border-[#16466b] bg-[#0a1d2e] p-4">
