@@ -191,3 +191,55 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   border-color: #078dff !important;
   box-shadow: 0 0 0 3px rgba(7, 141, 255, .13) !important;
 }
+
+
+/* Responsive settings shell for compact phones and narrow tablets. */
+.zd-settings-dialog {
+  background: linear-gradient(145deg, #081a2d 0%, #061321 100%);
+  border-color: rgba(39, 157, 255, .28) !important;
+}
+@media (max-width: 640px) {
+  .zd-settings-dialog {
+    width: calc(100vw - 12px) !important;
+    height: calc(100dvh - 12px) !important;
+    max-height: calc(100dvh - 12px) !important;
+    border-radius: 16px !important;
+  }
+  .zd-settings-layout {
+    flex-direction: column !important;
+  }
+  .zd-settings-sidebar {
+    width: 100% !important;
+    max-height: 38dvh;
+    min-height: 0;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(89, 174, 255, .18);
+  }
+  .zd-settings-sidebar > button {
+    margin-top: 8px !important;
+    padding-bottom: 10px !important;
+  }
+  .zd-settings-nav {
+    max-height: 25dvh;
+    padding: 8px 10px !important;
+  }
+  .zd-settings-nav > div {
+    margin-bottom: 8px !important;
+  }
+  .zd-settings-nav button {
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .zd-settings-main {
+    min-height: 0;
+    padding: 12px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
