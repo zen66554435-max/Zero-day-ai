@@ -14,6 +14,7 @@ import { URL_CONFIGURABLE_PROVIDERS } from '~/lib/stores/settings';
 import type { IProviderConfig } from '~/types/model';
 import { classNames } from '~/utils/classNames';
 import { providerBaseUrlEnvKeys } from '~/utils/constants';
+import { BYOKKeysPanel } from './BYOKKeysPanel';
 
 // Add type for provider names to ensure type safety
 type ProviderName =
@@ -135,6 +136,7 @@ const CloudProvidersTab = () => {
 
   return (
     <div className="space-y-6">
+      <BYOKKeysPanel />
       <motion.div
         className="space-y-4"
         initial={{ opacity: 0, y: 20 }}
