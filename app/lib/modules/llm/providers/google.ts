@@ -5,6 +5,16 @@ import { PROVIDER_METADATA } from '~/lib/modules/llm/provider-metadata';
 import type { ModelInfo } from '~/lib/modules/llm/types';
 import type { IProviderSetting } from '~/types/model';
 
+const RETIRED_GEMINI_MODEL_ALIASES: Record<string, string> = {
+  'gemini-2.5-flash': 'gemini-3.8-flash',
+  'gemini-2.5-pro': 'gemini-3.8-flash',
+  'gemini-2.5-flash-lite': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+  'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
+  'gemini-1.5-pro': 'gemini-3.8-flash',
+  'gemini-1.5-flash': 'gemini-3.5-flash-lite',
+};
+
 export default class GoogleProvider extends BaseProvider {
   constructor() {
     super(PROVIDER_METADATA.Google);
@@ -119,6 +129,6 @@ export default class GoogleProvider extends BaseProvider {
       apiKey,
     });
 
-    return google(model);
+    const resolvedModel = RETIRED_GEMINI_MODEL_ALIASES[model] ?? model;\n\n    return google(resolvedModel);
   }
 }
