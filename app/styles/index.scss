@@ -7,6 +7,25 @@
 @use 'components/editor.scss';
 @use 'components/toast.scss';
 
+/* ZERO DAY: consistent neon-blue accents and a deep navy workspace. */
+:root {
+  --bolt-elements-borderColorActive: rgba(0, 140, 255, 0.72);
+  --bolt-elements-button-primary-text: #008CFF;
+  --bolt-elements-item-contentAccent: #21BFFF;
+  --bolt-elements-item-backgroundAccent: rgba(0, 140, 255, 0.12);
+  --bolt-elements-loader-progress: #008CFF;
+  --bolt-elements-messages-linkColor: #21BFFF;
+  --bolt-elements-sidebar-buttonText: #21BFFF;
+}
+
+:root[data-theme='dark'] {
+  --bolt-elements-bg-depth-1: #071321;
+  --bolt-elements-bg-depth-2: #0A1929;
+  --bolt-elements-bg-depth-3: #10243A;
+  --bolt-elements-borderColor: rgba(110, 180, 255, 0.12);
+}
+
+
 html,
 body {
   height: 100%;
