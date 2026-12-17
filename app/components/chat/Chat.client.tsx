@@ -299,7 +299,7 @@ export const ChatImpl = memo(
       () =>
         new DefaultChatTransport({
           api: '/api/chat',
-          headers: () => ({ 'x-zero-day-api-keys': JSON.stringify(requestSettingsRef.current.apiKeys ?? {}) }),
+          headers: async () => ({ 'x-zero-day-api-keys': JSON.stringify(requestSettingsRef.current.apiKeys ?? {}) }),
 
           // Read the latest project files on send without subscribing the chat UI to file updates.
           body: () => {
