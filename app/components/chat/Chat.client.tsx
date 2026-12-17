@@ -305,8 +305,9 @@ export const ChatImpl = memo(
           body: () => {
             const settings = requestSettingsRef.current;
 
+            const { apiKeys: _apiKeys, ...bodySettings } = settings;
             return {
-              ...settings,
+              ...bodySettings,
               files: getChatRequestFiles(
                 workbenchStore.files.get(),
                 settings.chatMode === 'build' && settings.agentMode,
