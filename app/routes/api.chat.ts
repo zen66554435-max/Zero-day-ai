@@ -301,12 +301,22 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
 
         const options: Omit<StreamingOptions, 'messages'> = {
           supabaseConnection: supabase,
-          system: getWebResearchInstructions({
+          system: `${getWebResearchInstructions({
             browserUseToolNames,
             webToolNames: Object.keys(projectTools).filter(
               (toolName) => toolName === 'web_search' || toolName === 'web_fetch',
             ),
-          }),
+          })}
+
+<zero_day_service_status>
+These statuses are derived on the server for this request. They report credential configuration only, not a successful authentication test.
+- GitHub credential configured: ${Boolean(apiKeys.GITHUB_API_KEY || apiKeys.VITE_GITHUB_ACCESS_TOKEN || context.cloudflare?.env?.GITHUB_TOKEN || context.cloudflare?.env?.VITE_GITHUB_ACCESS_TOKEN) ? 'yes' : 'no'}
+- Cloudflare API credential configured: ${Boolean(context.cloudflare?.env?.CLOUDFLARE_API_TOKEN || context.cloudflare?.env?.CF_API_TOKEN) ? 'yes' : 'no'}
+- Render API credential configured: ${Boolean(context.cloudflare?.env?.RENDER_API_KEY || context.cloudflare?.env?.RENDER_API_TOKEN) ? 'yes' : 'no'}
+- Supabase selected project connected in this chat: ${Boolean(supabase?.isConnected && supabase?.hasSelectedProject) ? 'yes' : 'no'}
+- GitHub/Cloudflare/Render/Supabase management tools available in this chat mode: ${chatMode === 'build' ? 'check the enabled tools supplied to the model; do not assume every service has a tool' : 'no external management tools are exposed in discussion mode'}
+Never reveal credential values. Do not describe a credential as connected or verified unless an actual authentication check succeeded.
+</zero_day_service_status>`,
 
           ...(hasTools
             ? { tools, ...(agentProgress.status !== 'inactive' ? { prepareStep: agentLoop.prepareStep } : {}) }
