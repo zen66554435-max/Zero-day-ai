@@ -22,8 +22,7 @@ import DeployChatAlert from '~/components/deploy/DeployAlert';
 import { Menu } from '~/components/sidebar/Menu.client';
 import type { ElementInfo } from '~/components/workbench/Inspector';
 import { WorkbenchReopenButton } from '~/components/workbench/WorkbenchReopenButton';
-import { API_KEYS_UPDATED_EVENT, type ApiKeysUpdatedDetail } from '~/lib/api/apiKeys';
-import { removeSecureCookie, setSecureCookie } from '~/lib/api/secure-cookies';
+import { API_KEYS_UPDATED_EVENT, saveStoredApiKeys, type ApiKeysUpdatedDetail } from '~/lib/api/apiKeys';
 
 const LazyWorkbench = lazy(() =>
   import('~/components/workbench/Workbench.client').then((m) => ({ default: m.Workbench })),
@@ -227,8 +226,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
           parsedApiKeys = getApiKeysFromCookies();
           setApiKeys(parsedApiKeys);
         } catch (error) {
-          console.error('Error loading API keys from cookies:', error);
-          removeSecureCookie('apiKeys');
+          console.error('Error loading locally saved API keys:', error);
         }
 
         setIsModelLoading('all');
@@ -242,7 +240,9 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
 
         const activeProviderNames = providerList.map((activeProvider) => activeProvider.name).join(',');
 
-        fetch(`/api/models?providers=${encodeURIComponent(activeProviderNames)}`)
+        fetch(`/api/models?providers=${encodeURIComponent(activeProviderNames)}`, {
+          headers: { 'x-zero-day-api-keys': JSON.stringify(parsedApiKeys ?? {}) },
+        })
           .then((response) => response.json())
           .then((data) => {
             const typedData = data as { modelList: ModelInfo[] };
@@ -260,14 +260,16 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
     const onApiKeysChange = async (providerName: string, apiKey: string) => {
       const newApiKeys = { ...apiKeys, [providerName]: apiKey };
       setApiKeys(newApiKeys);
-      setSecureCookie('apiKeys', JSON.stringify(newApiKeys));
+      saveStoredApiKeys(newApiKeys, providerName);
 
       setIsModelLoading(providerName);
 
       let providerModels: ModelInfo[] = [];
 
       try {
-        const response = await fetch(`/api/models/${encodeURIComponent(providerName)}`);
+        const response = await fetch(`/api/models/${encodeURIComponent(providerName)}`, {
+          headers: { 'x-zero-day-api-keys': JSON.stringify(newApiKeys) },
+        });
         const data = await response.json();
         providerModels = (data as { modelList: ModelInfo[] }).modelList;
       } catch (error) {
@@ -288,7 +290,9 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
         setApiKeys(apiKeys);
         setIsModelLoading(providerName);
 
-        fetch(`/api/models/${encodeURIComponent(providerName)}`)
+        fetch(`/api/models/${encodeURIComponent(providerName)}`, {
+          headers: { 'x-zero-day-api-keys': JSON.stringify(apiKeys) },
+        })
           .then((response) => response.json())
           .then((data) => {
             const providerModels = (data as { modelList: ModelInfo[] }).modelList;
