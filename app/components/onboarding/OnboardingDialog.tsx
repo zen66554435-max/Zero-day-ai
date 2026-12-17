@@ -53,32 +53,9 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
     if (!mcpInitialized) void initializeMcp();
   }, [mcpInitialized, initializeMcp]);
 
-  const saveApiKey = () => {
-    const current = Cookies.get('apiKeys');
-    let keys: Record<string, string> = {};
-    try { keys = current ? (JSON.parse(current) as Record<string, string>) : {}; } catch { keys = {}; }
-
-    if (providerName && apiKey.trim()) {
-      const apiKeys = { ...keys, [providerName]: apiKey.trim() };
-      setSecureCookie('apiKeys', JSON.stringify(apiKeys), { expires: 365 });
-      window.dispatchEvent(new CustomEvent<ApiKeysUpdatedDetail>(API_KEYS_UPDATED_EVENT, { detail: { apiKeys, providerName } }));
-    }
-
-    const currentProviders = providersStore.get();
-    Object.keys(currentProviders).forEach((provider) => {
-      updateProviderSettings(provider, { enabled: provider === providerName && Boolean(apiKey.trim()) });
-    });
-    const providerSettings = providersStore.get();
-    Cookies.set('providers', JSON.stringify(
-      Object.fromEntries(Object.entries(providerSettings).map(([provider, value]) => [provider, value.settings])),
-    ));
-  };
-
   const next = async () => {
     setError('');
     if (step === 0) updateProfile({ ...(name.trim() ? { username: name.trim() } : {}), avatar });
-
-    if (step === 1) saveApiKey();
 
     if (step === 2) {
       try {
@@ -184,17 +161,14 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
 
           {step === 1 && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-[#16466b] bg-[#0a1d2e] p-4">
-                <div className="mb-1 text-sm font-bold text-[#6bcaff]">اتصال آمن بمزوّدك</div>
-                <p className="text-xs leading-6 text-[#8faec6]">مفتاحك يُستخدم للاتصال بالمزوّد الذي تختاره. لا تشارك المفتاح مع أي شخص.</p>
+              <div className="relative overflow-hidden rounded-2xl border border-[#168cff66] bg-[radial-gradient(circle_at_top_left,rgba(0,140,255,.22),transparent_55%),linear-gradient(145deg,#0b2137,#06111f)] p-5">
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#36baff66] bg-[#078dff22] text-2xl text-[#55c5ff]">✦</div>
+                  <div><div className="font-black text-white">ZERO DAY INTELLIGENCE</div><div className="text-xs text-[#62c8ff]">تجربة دون مفاتيح API</div></div>
+                </div>
+                <p className="text-sm leading-7 text-[#b6cce0]">لن نطلب منك إنشاء حساب لدى مزوّد خارجي أو لصق مفتاح API في شاشة البداية. عند تفعيل محرك المنصة المجاني ستتم إدارة الاتصال من الخادم.</p>
+                <div className="mt-4 rounded-xl border border-[#244d6d] bg-[#061321]/80 px-3 py-2 text-xs leading-6 text-[#8eabc3]">ملاحظة: استخدام النموذج المجاني يخضع لحصة التشغيل المتاحة؛ لا توجد خدمة ذكاء اصطناعي غير محدودة مجاناً.</div>
               </div>
-              <label className="block text-sm font-bold text-[#d9edff]" htmlFor="onboarding-provider">مزود الذكاء الاصطناعي</label>
-              <select id="onboarding-provider" value={providerName} onChange={(event) => setProviderName(event.target.value)} className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-sm text-white outline-none focus:border-[#078dff]">
-                <option value="">سأربطه لاحقاً</option>
-                {PROVIDER_LIST.map((provider) => <option key={provider.name} value={provider.name}>{provider.name}</option>)}
-              </select>
-              <label className="block text-sm font-bold text-[#d9edff]" htmlFor="onboarding-api-key">مفتاح API</label>
-              <input id="onboarding-api-key" type="password" autoComplete="new-password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="الصق المفتاح هنا (اختياري)" className="w-full rounded-xl border border-[#1b4567] bg-[#030d18] px-4 py-3 text-sm text-white outline-none placeholder:text-[#55718a] focus:border-[#078dff] focus:ring-2 focus:ring-[#078dff25]" />
             </div>
           )}
 
@@ -241,7 +215,7 @@ export default function OnboardingDialog({ onComplete }: { onComplete: () => voi
           {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
 
           <div className="mt-7 flex items-center justify-between gap-3 border-t border-[#173654] pt-5">
-            <span className="text-[10px] font-semibold tracking-[0.16em] text-[#54738d]">ZERO DAY · BUILD WITHOUT LIMITS</span>
+            <span className="text-[10px] font-semibold tracking-[0.16em] text-[#54738d]">ZERO DAY · AI DEVELOPMENT STUDIO</span>
             <div className="flex gap-2">
               {step > 0 && <button type="button" onClick={() => { setError(''); setStep((current) => current - 1); }} className="rounded-xl border border-[#28506e] bg-[#10253a] px-4 py-3 text-sm font-bold text-[#c5def2] transition hover:bg-[#173650]">رجوع</button>}
               <button type="button" disabled={saving} onClick={() => void next()} className="rounded-xl border border-[#42baff] bg-gradient-to-l from-[#006bd6] to-[#079cff] px-5 py-3 text-sm font-black text-white shadow-[0_0_22px_rgba(0,140,255,0.28)] transition hover:brightness-110 disabled:opacity-60">
