@@ -51,8 +51,8 @@ export default class DeepseekProvider extends BaseProvider {
             name: m.id,
             label: `${m.id} (Dynamic)`,
             provider: this.name,
-            maxTokenAllowed: m.id?.startsWith('deepseek-v4') ? 1000000 : 64000,
-            maxCompletionTokens: m.id?.startsWith('deepseek-v4') ? 384000 : 8192,
+            maxTokenAllowed: m.id === 'deepseek-flash' || m.id?.startsWith('deepseek-v4') ? 1000000 : 64000,
+            maxCompletionTokens: m.id === 'deepseek-flash' || m.id?.startsWith('deepseek-v4') ? 384000 : 8192,
           })) || [];
 
       return dynamicModels;
