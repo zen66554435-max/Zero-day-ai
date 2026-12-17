@@ -149,21 +149,21 @@ const CloudProvidersTab = () => {
               className={classNames(
                 'w-8 h-8 flex items-center justify-center rounded-lg',
                 'bg-bolt-elements-background-depth-3',
-                'text-purple-500',
+                'text-blue-500',
               )}
             >
               <TbCloudComputing className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-md font-medium text-bolt-elements-textPrimary">Cloud providers</h4>
+              <h4 className="text-md font-medium text-bolt-elements-textPrimary">مزوّدو الذكاء الاصطناعي</h4>
               <p className="text-sm text-bolt-elements-textSecondary">
-                Choose which providers appear in the model picker.
+                اختر المزوّدين الذين تريد إظهارهم في قائمة النماذج.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm text-bolt-elements-textSecondary">Enable all cloud providers</span>
+            <span className="text-sm text-bolt-elements-textSecondary">تفعيل جميع المزوّدين</span>
             <Switch checked={categoryEnabled} onCheckedChange={handleToggleCategory} />
           </div>
         </div>
@@ -190,7 +190,7 @@ const CloudProvidersTab = () => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
-                    Configurable
+                    قابل للتخصيص
                   </motion.span>
                 )}
               </div>
@@ -223,8 +223,8 @@ const CloudProvidersTab = () => {
                       <p className="text-xs text-bolt-elements-textSecondary mt-0.5">
                         {PROVIDER_DESCRIPTIONS[provider.name as keyof typeof PROVIDER_DESCRIPTIONS] ||
                           (URL_CONFIGURABLE_PROVIDERS.includes(provider.name)
-                            ? 'Configure custom endpoint for this provider'
-                            : 'Standard AI provider integration')}
+                            ? 'إعداد عنوان اتصال مخصص لهذا المزوّد'
+                            : 'تكامل مزوّد ذكاء اصطناعي')}
                       </p>
                     </div>
                     <Switch
@@ -245,7 +245,7 @@ const CloudProvidersTab = () => {
                           <input
                             type="text"
                             defaultValue={provider.settings.baseUrl}
-                            placeholder={`Enter ${provider.name} base URL`}
+                            placeholder={`أدخل عنوان الاتصال لـ ${provider.name}`}
                             className={classNames(
                               'flex-1 px-3 py-1.5 rounded-lg text-sm',
                               'bg-bolt-elements-background-depth-3 border border-bolt-elements-borderColor',
@@ -271,7 +271,7 @@ const CloudProvidersTab = () => {
                             <div className="flex items-center gap-2 text-bolt-elements-textSecondary">
                               <div className="i-ph:link text-sm" />
                               <span className="group-hover/url:text-purple-500 transition-colors">
-                                {provider.settings.baseUrl || 'Click to set base URL'}
+                                {provider.settings.baseUrl || 'اضغط لتحديد عنوان الاتصال'}
                               </span>
                             </div>
                           </div>
@@ -294,7 +294,7 @@ const CloudProvidersTab = () => {
               <motion.div
                 className="absolute inset-0 border-2 border-purple-500/0 rounded-lg pointer-events-none"
                 animate={{
-                  borderColor: provider.settings.enabled ? 'rgba(168, 85, 247, 0.2)' : 'rgba(168, 85, 247, 0)',
+                  borderColor: provider.settings.enabled ? 'rgba(0, 140, 255, 0.2)' : 'rgba(168, 85, 247, 0)',
                   scale: provider.settings.enabled ? 1 : 0.98,
                 }}
                 transition={{ duration: 0.2 }}
