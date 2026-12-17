@@ -97,8 +97,8 @@ interface ControlPanelProps {
 const BETA_TABS = new Set<TabType>(['local-providers', 'mcp']);
 
 const BetaLabel = () => (
-  <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-purple-500/10 dark:bg-purple-500/20">
-    <span className="text-[10px] font-medium text-purple-600 dark:text-purple-400">BETA</span>
+  <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-blue-500/10 dark:bg-blue-500/20">
+    <span className="text-[10px] font-medium text-blue-500 dark:text-blue-300">BETA</span>
   </div>
 );
 
@@ -220,13 +220,13 @@ function OpenControlPanel({ onClose, initialTab, onOpenDocs }: Omit<ControlPanel
     <RadixDialog.Root open onOpenChange={(nextOpen) => !nextOpen && onClose()}>
       <RadixDialog.Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center">
-          <RadixDialog.Overlay className="absolute inset-0 bg-black/70 dark:bg-black/80 backdrop-blur-sm" />
+          <RadixDialog.Overlay className="absolute inset-0 bg-[#020b17]/85 backdrop-blur-sm" />
           <RadixDialog.Content
             aria-describedby={undefined}
-            className="relative h-[90vh] w-[min(1440px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-bolt-elements-borderColor bg-bolt-elements-background-depth-1 text-bolt-elements-textPrimary shadow-2xl outline-none"
+            className="zd-settings-dialog relative h-[90vh] w-[min(1440px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-bolt-elements-borderColor bg-bolt-elements-background-depth-1 text-bolt-elements-textPrimary shadow-2xl outline-none"
           >
-            <div className="relative z-10 flex h-full min-h-0">
-              <aside className="flex w-[248px] shrink-0 flex-col border-r border-bolt-elements-borderColor bg-bolt-elements-background-depth-2">
+            <div className="zd-settings-layout relative z-10 flex h-full min-h-0">
+              <aside className="zd-settings-sidebar flex w-[248px] shrink-0 flex-col border-r border-bolt-elements-borderColor bg-bolt-elements-background-depth-2">
                 <button
                   type="button"
                   onClick={onClose}
@@ -234,7 +234,7 @@ function OpenControlPanel({ onClose, initialTab, onOpenDocs }: Omit<ControlPanel
                 >
                   <span className="i-ph:arrow-left w-4 h-4" /> Close settings
                 </button>
-                <nav className="min-h-0 flex-1 overflow-y-auto modern-scrollbar px-3 py-4">
+                <nav className="zd-settings-nav min-h-0 flex-1 overflow-y-auto modern-scrollbar px-3 py-4">
                   {NAV_GROUPS.map((group) => (
                     <div key={group.label} className="mb-5">
                       <p className="mb-2 px-2 text-[11px] font-medium uppercase tracking-wide text-bolt-elements-textTertiary">
@@ -270,7 +270,7 @@ function OpenControlPanel({ onClose, initialTab, onOpenDocs }: Omit<ControlPanel
                   <AvatarDropdown onSelectTab={handleTabClick} onOpenDocs={onOpenDocs} />
                 </div>
               </aside>
-              <main className="min-w-0 flex-1 overflow-y-auto modern-scrollbar p-6 md:px-10 md:py-8">
+              <main className="zd-settings-main min-w-0 flex-1 overflow-y-auto modern-scrollbar p-6 md:px-10 md:py-8">
                 {activeTab ? (
                   <RadixDialog.Title className="sr-only">{TAB_LABELS[activeTab]}</RadixDialog.Title>
                 ) : (
