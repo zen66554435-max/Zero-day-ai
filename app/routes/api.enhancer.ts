@@ -4,7 +4,8 @@ import { ApiError, toApiErrorResponse, toMissingCredentialError } from '~/lib/.s
 import { readJsonBody } from '~/lib/.server/api/read-body';
 import { REQUEST_LIMITS, enhancerRequestSchema, parseBody } from '~/lib/.server/api/schemas';
 import { streamText } from '~/lib/.server/llm/stream-text';
-import { getApiKeysFromCookie, getProviderSettingsFromCookie } from '~/lib/api/cookies';
+import { getApiKeysFromRequestHeader } from '~/lib/api/apiKeys';
+import { getProviderSettingsFromCookie } from '~/lib/api/cookies';
 import { createMessage } from '~/lib/persistence/messageMigration';
 import { stripIndents } from '~/utils/stripIndent';
 
@@ -33,7 +34,7 @@ async function enhancerAction({ context, request }: ActionFunctionArgs) {
   const providerName = body.provider.name;
 
   const cookieHeader = request.headers.get('Cookie');
-  const apiKeys = getApiKeysFromCookie(cookieHeader);
+  const apiKeys = getApiKeysFromRequestHeader(request.headers.get('x-zero-day-api-keys'));
   const providerSettings = getProviderSettingsFromCookie(cookieHeader);
 
   try {
