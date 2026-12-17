@@ -8,7 +8,6 @@
   "version": "1.0.4",
   "author": {
     "name": "Zero Day AI",
-    "email": "hello@zerodayai.local"
   },
   "scripts": {
     "deploy": "pnpm run build && wrangler deploy",
