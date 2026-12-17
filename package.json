@@ -7,7 +7,7 @@
   "type": "module",
   "version": "1.0.4",
   "author": {
-    "name": "Zero Day AI",
+    "name": "Zero Day AI"
   },
   "scripts": {
     "deploy": "pnpm run build && wrangler deploy",
