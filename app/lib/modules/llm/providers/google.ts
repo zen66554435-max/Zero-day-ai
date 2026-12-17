@@ -44,7 +44,13 @@ export default class GoogleProvider extends BaseProvider {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch models from Google API: ${response.status} ${response.statusText}`);
+      const errorBody = await response.json().catch(() => null) as any;
+      const providerMessage = typeof errorBody?.error?.message === 'string' ? errorBody.error.message : '';
+      const safeMessage = providerMessage.replaceAll(apiKey, '[redacted]').slice(0, 240);
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(`Google API key rejected (HTTP ${response.status}). Check that the key is valid and Gemini API is enabled. ${safeMessage}`);
+      }
+      throw new Error(`Google API model-list request failed (HTTP ${response.status}). ${safeMessage || response.statusText}`);
     }
 
     const res = (await response.json()) as any;
@@ -55,10 +61,14 @@ export default class GoogleProvider extends BaseProvider {
 
     // Filter out models with very low token limits and experimental/unstable models
     const data = res.models.filter((model: any) => {
+      const modelName = String(model.name || '').replace('models/', '');
       const hasGoodTokenLimit = (model.outputTokenLimit || 0) > 8000;
-      const isStable = !model.name.includes('exp') || model.name.includes('flash-exp');
+      const isStable = !modelName.includes('exp') || modelName.includes('flash-exp');
+      const isCurrentGeneration = !/^gemini-(1\\.5|2\\.0|2\\.5)-/.test(modelName);
+      const supportsTextGeneration = !Array.isArray(model.supportedGenerationMethods)
+        || model.supportedGenerationMethods.includes('generateContent');
 
-      return hasGoodTokenLimit && isStable;
+      return hasGoodTokenLimit && isStable && isCurrentGeneration && supportsTextGeneration;
     });
 
     return data.map((m: any) => {
