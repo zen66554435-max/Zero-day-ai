@@ -41,7 +41,7 @@ async function chat(req,res){
   }catch(e){return send(res,502,{error:e.name==='TimeoutError'?'انتهت مهلة الاتصال بالمزوّد':'تعذر الاتصال بمزوّد النموذج'})}
  }
  const msgs=[{role:'system',content:'أنت ZERO DAY، مساعد ذكي دقيق وعملي. أجب بلغة المستخدم.'},...clean];
- try{const upstream=await fetch(config.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization:'+' Bearer '+apiKey,...(provider==='openrouter'?{'HTTP-Referer':'https://zero-day-ai.onrender.com','X-Title':'ZERO DAY'}:{})},body:JSON.stringify({model,messages:msgs,temperature:0.7}),signal:AbortSignal.timeout(90000)});
+ try{const upstream=await fetch(config.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization: 'Bearer '+apiKey,...(provider==='openrouter'?{'HTTP-Referer':'https://zero-day-ai.onrender.com','X-Title':'ZERO DAY'}:{})},body:JSON.stringify({model,messages:msgs,temperature:0.7}),signal:AbortSignal.timeout(90000)});
   const data=await upstream.json();if(!upstream.ok)return send(res,502,{error:data.error?.message||data.message||'رفض مزوّد النموذج الطلب'});
   const reply=data.choices?.[0]?.message?.content;if(typeof reply!=='string'||!reply)return send(res,502,{error:'لم يُرجع النموذج نصاً'});return send(res,200,{reply});
  }catch(e){return send(res,502,{error:e.name==='TimeoutError'?'انتهت مهلة الاتصال بالمزوّد':'تعذر الاتصال بمزوّد النموذج'})}
