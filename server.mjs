@@ -1,65 +1,60 @@
-// Zero Day server: serves the site and proxies chat to Google Gemini.
-// The API key is read from the environment and never sent to the browser.
+// ZERO DAY — multi-provider AI gateway. User API keys are request-scoped and never persisted.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
-if (existsSync(join(ROOT, '.env'))) {
-  for (const line of readFileSync(join(ROOT, '.env'), 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
+const ROOT=resolve(fileURLToPath(new URL('.',import.meta.url)));
+const PORT=Number(process.env.PORT||3000);
+const LIMIT=12000;
+const providers={
+ openai:{kind:'openai',url:'https://api.openai.com/v1/chat/completions'},
+ groq:{kind:'openai',url:'https://api.groq.com/openai/v1/chat/completions'},
+ openrouter:{kind:'openai',url:'https://openrouter.ai/api/v1/chat/completions'},
+ deepseek:{kind:'openai',url:'https://api.deepseek.com/chat/completions'},
+ mistral:{kind:'openai',url:'https://api.mistral.ai/v1/chat/completions'},
+ together:{kind:'openai',url:'https://api.together.xyz/v1/chat/completions'},
+ xai:{kind:'openai',url:'https://api.x.ai/v1/chat/completions'},
+ gemini:{kind:'gemini',url:'https://generativelanguage.googleapis.com/v1beta/models/'}
+};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon'};
+const hits=new Map();
+function send(res,status,data,type='application/json; charset=utf-8'){res.writeHead(status,{'Content-Type':type,'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'});res.end(typeof data==='string'?data:JSON.stringify(data))}
+async function readBody(req){let raw='';for await(const part of req){raw+=part;if(raw.length>200000)throw new Error('حجم الطلب كبير جداً')}return JSON.parse(raw)}
+async function chat(req,res){
+ const ip=req.socket.remoteAddress||'unknown',now=Date.now(),recent=(hits.get(ip)||[]).filter(t=>now-t<60000);
+ if(recent.length>=30)return send(res,429,{error:'طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.'});
+ hits.set(ip,[...recent,now]);
+ let body;try{body=await readBody(req)}catch{return send(res,400,{error:'بيانات الطلب غير صالحة'})}
+ const {provider,apiKey,model,messages}=body||{},config=providers[provider];
+ if(!config)return send(res,400,{error:'المزوّد المحدد غير مدعوم'});
+ if(typeof apiKey!=='string'||apiKey.length<8||apiKey.length>500)return send(res,400,{error:'أدخل مفتاح API صالحاً'});
+ if(typeof model!=='string'||!model.trim()||model.length>160||/[\r\n]/.test(model))return send(res,400,{error:'معرّف النموذج غير صالح'});
+ if(!Array.isArray(messages)||!messages.length||messages.length>40)return send(res,400,{error:'لا توجد رسائل صالحة'});
+ const clean=messages.slice(-30).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.text||'').slice(0,LIMIT)}));
+ if(config.kind==='gemini'){
+  const contents=clean.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+  const url=config.url+encodeURIComponent(model)+':generateContent';
+  try{const upstream=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify({systemInstruction:{parts:[{text:'أنت ZERO DAY، مساعد ذكي دقيق وعملي. أجب بلغة المستخدم.'}]},contents}),signal:AbortSignal.timeout(90000)});
+   const data=await upstream.json();if(!upstream.ok)return send(res,502,{error:data.error?.message||'رفض مزوّد Gemini الطلب'});
+   const reply=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';if(!reply)return send(res,502,{error:'لم يُرجع النموذج نصاً'});return send(res,200,{reply});
+  }catch(e){return send(res,502,{error:e.name==='TimeoutError'?'انتهت مهلة الاتصال بالمزوّد':'تعذر الاتصال بمزوّد النموذج'})}
+ }
+ const msgs=[{role:'system',content:'أنت ZERO DAY، مساعد ذكي دقيق وعملي. أجب بلغة المستخدم.'},...clean];
+ try{const upstream=await fetch(config.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization: 'Bearer '+apiKey,...(provider==='openrouter'?{'HTTP-Referer':'https://zero-day-ai.onrender.com','X-Title':'ZERO DAY'}:{})},body:JSON.stringify({model,messages:msgs,temperature:0.7}),signal:AbortSignal.timeout(90000)});
+  const data=await upstream.json();if(!upstream.ok)return send(res,502,{error:data.error?.message||data.message||'رفض مزوّد النموذج الطلب'});
+  const reply=data.choices?.[0]?.message?.content;if(typeof reply!=='string'||!reply)return send(res,502,{error:'لم يُرجع النموذج نصاً'});return send(res,200,{reply});
+ }catch(e){return send(res,502,{error:e.name==='TimeoutError'?'انتهت مهلة الاتصال بالمزوّد':'تعذر الاتصال بمزوّد النموذج'})}
 }
-const KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const PORT = Number(process.env.PORT || 3000);
-const SYSTEM = 'You are Zero Day, a calm, precise AI assistant. Answer briefly and plainly. Reply in the language the user writes in.';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
-const hits = new Map();
-
-function send(res, code, body, type = 'application/json') {
-  res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' });
-  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
-}
-
-async function chat(req, res) {
-  if (!KEY) return send(res, 500, { error: 'GEMINI_API_KEY is not set on the server' });
-  const ip = req.socket.remoteAddress, now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
-  if (recent.length >= 20) return send(res, 429, { error: 'Too many questions, wait a minute' });
-  hits.set(ip, [...recent, now]);
-  let raw = '';
-  for await (const c of req) { raw += c; if (raw.length > 100000) return send(res, 413, { error: 'Too large' }); }
-  let msgs;
-  try { msgs = JSON.parse(raw).messages; } catch { return send(res, 400, { error: 'Bad JSON' }); }
-  if (!Array.isArray(msgs) || !msgs.length) return send(res, 400, { error: 'No messages' });
-  const contents = msgs.slice(-20).map((m) => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text || '').slice(0, 4000) }] }));
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents }),
-    });
-    const j = await r.json();
-    if (!r.ok) return send(res, 502, { error: j.error?.message || 'Gemini error' });
-    const reply = j.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
-    if (!reply) return send(res, 502, { error: 'Gemini returned no text' });
-    send(res, 200, { reply });
-  } catch (e) { send(res, 502, { error: 'Could not reach Gemini' }); }
-}
-
-createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
-  if (req.method === 'POST' && url.pathname === '/api/chat') return chat(req, res);
-  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'Method not allowed' });
-  let p = normalize(decodeURIComponent(url.pathname));
-  if (p === '/' || p === '\\') p = '/index.html';
-  const file = join(ROOT, p);
-  const rel = file.slice(ROOT.length);
-  if (!file.startsWith(ROOT) || /^[\\/](\.|server\.mjs|package|node_modules)/.test(rel) || rel.includes('/.')) return send(res, 404, 'Not found', 'text/plain');
-  try { send(res, 200, await readFile(file), TYPES[extname(file)] || 'application/octet-stream'); }
-  catch { send(res, 404, 'Not found', 'text/plain'); }
-}).listen(PORT, () => console.log(`Zero Day on http://localhost:${PORT}  (model ${MODEL}, key ${KEY ? 'set' : 'MISSING'})`));
+createServer(async(req,res)=>{
+ const url=new URL(req.url,'http://localhost');
+ if(req.method==='POST'&&url.pathname==='/api/chat')return chat(req,res);
+ if(url.pathname==='/api/health'&&req.method==='GET')return send(res,200,{status:'ok',service:'ZERO DAY',providers:Object.keys(providers)});
+ if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{error:'Method not allowed'});
+ let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return send(res,400,'Bad path','text/plain')}
+ if(pathname==='/')pathname='/index.html';
+ const file=resolve(ROOT,'.'+pathname);
+ if(file!==ROOT&&!file.startsWith(ROOT+sep))return send(res,404,'Not found','text/plain');
+ try{const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','X-Content-Type-Options':'nosniff'});return res.end(req.method==='HEAD'?undefined:data)}
+ catch{return send(res,404,'Not found','text/plain')}
+}).listen(PORT,()=>console.log('ZERO DAY listening on '+PORT));

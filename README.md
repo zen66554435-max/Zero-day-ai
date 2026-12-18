@@ -1,11 +1,23 @@
-# Zero Day
+# ZERO DAY
 
-Luxury AI assistant site on Google Gemini. Design built with the `design-taste-frontend` skill (taste-skill 2.5.1).
+واجهة عربية RTL لمساعد ذكاء اصطناعي متعدد المزوّدين.
 
-## Run
-1. `cp .env.example .env` and put your Gemini key in it (get one at https://aistudio.google.com/apikey).
-2. `node server.mjs` (Node 22+, no packages).
-3. Open http://localhost:3000
+## المزايا
+- واجهة محادثة جديدة بهوية ZERO DAY الداكنة والنيون الأزرق.
+- إعدادات شخصية لكل متصفح/جهاز: مفتاح API ومزوّد ومعرّف النموذج.
+- مزوّدون مدعومون: OpenAI، Google Gemini، Groq، OpenRouter، DeepSeek، Mistral، Together AI، xAI.
+- مفاتيح API لا تُحفظ في الخادم أو ملفات المشروع؛ يحتفظ بها المتصفح محلياً ويرسلها مع طلب HTTPS عند الاستخدام.
+- بوابة خادم تمرّر الطلب إلى المزوّد المناسب، ولا تعرض المفتاح في استجابة المتصفح.
+- فحص صحي عبر `/api/health`.
 
-The key stays in `.env` on the server. The browser only calls `/api/chat`.
-Never commit `.env`. Deploy `server.mjs` to any Node host (Render, Railway, Fly) and set GEMINI_API_KEY there.
+## التشغيل
+يتطلب Node.js 22 أو أحدث:
+```bash
+npm start
+```
+ثم افتح `http://localhost:3000`.
+
+لا توجد مفاتيح مركزية مطلوبة في متغيرات Render. يضيف كل مستخدم مفتاحه من ⚙ إعدادات ZERO DAY.
+
+## تنبيه الخصوصية
+الإعدادات حالياً محفوظة في `localStorage` على المتصفح والجهاز الحالي، وليست مرتبطة بحساب دخول أو متزامنة بين الأجهزة. المفتاح يرسل إلى خادم التطبيق لتنفيذ الطلب، ثم لا يخزّنه الخادم. استخدم HTTPS ولا تحفظ المفاتيح على جهاز مشترك. لإضافة مزامنة آمنة بين الأجهزة يلزم نظام حسابات وقاعدة بيانات وتشفير للمفاتيح.
