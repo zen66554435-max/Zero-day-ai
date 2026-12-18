@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "charcoal-room-sage"
+ ],
+ "types": [
+  "gabarito"
+ ],
+ "dealt": [
+  "gabarito",
+  "host",
+  "instrument"
+ ],
+ "moments": [
+  {
+   "id": "liquid-type",
+   "at": "2026-12-17T17:59:33.263Z",
+   "seed": "f4a33f0a"
+  }
+ ]
+}

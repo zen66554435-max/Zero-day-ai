@@ -1,0 +1,4 @@
+.env
+node_modules
+.taste-skill/chrome-*
+shots

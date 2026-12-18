@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "AI assistant powered by Gemini",
+ "primary": "Start a free chat",
+ "rounds": 3,
+ "start": "2026-12-17T17:59:29.991Z",
+ "by": "gate.mjs --start"
+}
