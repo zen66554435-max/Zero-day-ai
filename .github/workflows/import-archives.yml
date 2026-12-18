@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/zero-day-import/assets /tmp/zero-day-import/project
-          curl -fL --retry 3 'https://raw.githubusercontent.com/zen66554435-max/Zero-Day-ai-/main/%D8%A3%D8%B1%D8%B4%D9%8A%D9%81.zip' -o /tmp/archive-assets.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/zen66554435-max/Zero-Day-ai-/main/%D8%A7%D9%94%D8%B1%D8%B4%D9%8A%D9%81.zip' -o /tmp/archive-assets.zip
           curl -fL --retry 3 'https://raw.githubusercontent.com/zen66554435-max/Zero-Day-ai-/main/%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD.zip' -o /tmp/archive-project.zip
           python - <<'PY'
           import zipfile, pathlib, shutil
@@ -55,16 +55,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          # Remove existing tracked project files, but keep this import workflow available.
           while IFS= read -r -d '' file; do
             if [[ "$file" != ".github/workflows/import-archives.yml" ]]; then rm -f -- "$file"; fi
           done < <(git ls-files -z)
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
-          # Asset archive first; complete project archive takes precedence on path conflicts.
           cp -a /tmp/zero-day-import/assets/. .
           cp -a /tmp/zero-day-import/project/. .
           mkdir -p .github/workflows
-          # Restore this workflow if the incoming archive contained a .github directory.
           git show main:.github/workflows/import-archives.yml > .github/workflows/import-archives.yml
           git add -A
           git commit -m "Replace project contents from supplied archives"
