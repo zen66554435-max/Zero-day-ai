@@ -1,0 +1,72 @@
+name: Import replacement archives
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current project
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and safely extract both archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/zero-day-import/assets /tmp/zero-day-import/project
+          curl -fL --retry 3 'https://raw.githubusercontent.com/zen66554435-max/Zero-Day-ai-/main/%D8%A3%D8%B1%D8%B4%D9%8A%D9%81.zip' -o /tmp/archive-assets.zip
+          curl -fL --retry 3 'https://raw.githubusercontent.com/zen66554435-max/Zero-Day-ai-/main/%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD%D8%AD.zip' -o /tmp/archive-project.zip
+          python - <<'PY'
+          import zipfile, pathlib, shutil
+          def extract(src, dest):
+              dest = pathlib.Path(dest)
+              with zipfile.ZipFile(src) as z:
+                  names = [n for n in z.namelist() if n and not n.startswith('/') and '..' not in pathlib.PurePosixPath(n).parts]
+                  roots = {pathlib.PurePosixPath(n).parts[0] for n in names}
+                  has_root_files = any(len(pathlib.PurePosixPath(n).parts) == 1 for n in names)
+                  strip = next(iter(roots)) if len(roots) == 1 and not has_root_files else None
+                  for name in names:
+                      p = pathlib.PurePosixPath(name)
+                      parts = p.parts[1:] if strip else p.parts
+                      if not parts: continue
+                      target = dest.joinpath(*parts)
+                      if name.endswith('/'):
+                          target.mkdir(parents=True, exist_ok=True)
+                      else:
+                          target.parent.mkdir(parents=True, exist_ok=True)
+                          with z.open(name) as srcf, open(target, 'wb') as dstf:
+                              shutil.copyfileobj(srcf, dstf)
+          extract('/tmp/archive-assets.zip', '/tmp/zero-day-import/assets')
+          extract('/tmp/archive-project.zip', '/tmp/zero-day-import/project')
+          PY
+      - name: Prepare replacement branch and pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="archive-replacement-$(date -u +%Y%m%d%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          # Remove existing tracked project files, but keep this import workflow available.
+          while IFS= read -r -d '' file; do
+            if [[ "$file" != ".github/workflows/import-archives.yml" ]]; then rm -f -- "$file"; fi
+          done < <(git ls-files -z)
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          # Asset archive first; complete project archive takes precedence on path conflicts.
+          cp -a /tmp/zero-day-import/assets/. .
+          cp -a /tmp/zero-day-import/project/. .
+          mkdir -p .github/workflows
+          # Restore this workflow if the incoming archive contained a .github directory.
+          git show main:.github/workflows/import-archives.yml > .github/workflows/import-archives.yml
+          git add -A
+          git commit -m "Replace project contents from supplied archives"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "Replace project contents from supplied archives" --body "Generated from the two ZIP archives in the source repository. The existing main branch is unchanged until this pull request is reviewed and merged."
